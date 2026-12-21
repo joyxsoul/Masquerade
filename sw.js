@@ -1,12 +1,12 @@
 // Keeps the reader working with no connection. Books are stored separately, in the browser.
-const NAME = 'wmr-offline-2';
+const NAME = 'wmr-offline-4';
 const FONTS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Familjen+Grotesk:wght@400;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap';
 const PAGE = self.registration.scope;
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(NAME);
   await c.add(new Request(PAGE, { cache: 'reload' }));
-  await Promise.all(['manifest.webmanifest', 'icon.png'].map(f => c.add(f).catch(() => {})));
+  await Promise.all(['manifest.webmanifest', 'icon.png'].map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => {})));
   try {
     const r = await fetch(FONTS); await c.put(FONTS, r.clone());
     const css = await r.text();
