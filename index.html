@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png?v=3">
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Familjen+Grotesk:wght@400;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
 <style>
@@ -101,6 +101,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #ws span{display:flex}
 #ws .d{padding:0 10px;margin-left:-6px;border-radius:0 8px 8px 0}
 #mark.on svg{fill:#e8b400;stroke:#b48a00}
+#dim{position:absolute;inset:0;z-index:15;background:#000;opacity:0;pointer-events:none}
+#edge{position:absolute;z-index:2;left:0;top:0;bottom:40px;width:34px;touch-action:none}
 #rib{position:absolute;z-index:3;right:14px;top:env(safe-area-inset-top,0px);width:16px;height:26px;background:#e8b400;clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%);pointer-events:none}
 #sel{position:absolute;z-index:7;left:50%;transform:translateX(-50%);bottom:52px;display:flex;gap:4px;align-items:center;background:#161616;color:#fff;border-radius:12px;padding:4px 6px}
 #sel button{padding:0 10px}
@@ -123,6 +125,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <div id="wq"></div>
   </div>
   <div id="rib" hidden></div>
+  <div id="edge" hidden></div>
+  <div id="dim"></div>
   <div id="sel" hidden><button data-c="y" style="--c:#fbf2c4" aria-label="Yellow"></button><button data-c="b" style="--c:#d8e9fb" aria-label="Blue"></button><button data-c="g" style="--c:#def3e5" aria-label="Green"></button><button data-c="p" style="--c:#e8defa" aria-label="Purple"></button><button id="selc">Copy</button><button id="selx" hidden>Remove</button></div>
   <div id="stage"><div id="text"></div></div>
   <div class="grip" id="gl" hidden></div><div class="grip" id="gr" hidden></div>
@@ -161,6 +165,7 @@ input[type=range]{flex:1;height:44px;margin:0;accent-color:#2468d6}
     <div class="row"><span class="note" style="margin:0">Drag the blue edges, or pinch the page any time</span><output id="wo"></output>
       <div class="sl"><button data-w="-4" aria-label="Narrower">−</button><input type="range" id="w" min="40" aria-label="Paragraph width"><button data-w="4" aria-label="Wider">+</button></div></div>
     <div class="row"><div id="ws"></div></div>
+    <div class="row"><label for="br">Brightness</label><output id="bro"></output><div class="sl"><input type="range" id="br" min="12" max="100"></div></div>
     <div class="row"><label for="fs">Text size</label><output id="fso"></output><div class="sl"><input type="range" id="fs" min="9" max="64"></div></div>
     <div class="row"><label for="lh">Line spacing</label><output id="lho"></output><div class="sl"><input type="range" id="lh" min="1" max="2.6" step=".05"></div></div>
     <div class="row"><div class="pick" id="picks-font"></div></div>
@@ -365,7 +370,7 @@ function layout(only){
   W=Math.round(Math.max(40,Math.min(S,opt.widths[S]??Math.min(S-36,640))));
   const st=C.style;st.fontSize=opt.fs+'px';st.lineHeight=opt.lh;st.textAlign=opt.align;
   st.fontFamily=opt.font==='Literata'?'Literata,Georgia,serif':'"Atkinson Hyperlegible",system-ui,sans-serif';
-  stage.classList.toggle('roll',roll());text.style.setProperty('--h',H+'px');
+  stage.classList.toggle('roll',roll());$('edge').hidden=!roll();text.style.setProperty('--h',H+'px');
   const L=Math.round((S-W)/2);
   if(roll()){st.cssText+=';height:auto;columns:auto;transform:none;padding-top:20px';text.style.cssText+=`;width:${W}px;margin:0 auto;left:auto;top:auto;height:auto`;nav.hidden=false}
   else{stride=W+S;st.cssText+=`;height:${H}px;width:${W}px;column-width:${W}px;column-gap:${S}px;padding-top:0`;
@@ -546,14 +551,25 @@ $('jump').onchange=e=>goTo(Math.min(book.total-1,Math.round(e.target.value/1000*
 $('back').onclick=()=>{$('back').hidden=true;show(ret.s,ret.o)};
 root.getElementById('nx').onclick=()=>show(sec+1,0);root.getElementById('pv').onclick=()=>show(sec-1,0,'end');
 
+/* brightness: a page can only darken itself, so 100% is whatever the phone is set to */
+function light(v,tip){opt.light=Math.round(Math.max(12,Math.min(100,v)));$('dim').style.opacity=1-opt.light/100;$('br').value=opt.light;$('bro').textContent=opt.light+'%';
+  if(tip)toast(opt.light===100?'Full, your phone’s own brightness':'Brightness '+opt.light+'%')}
+light(opt.light??100);$('br').oninput=e=>{light(+e.target.value);store()};
+let glow=null;                         // a vertical slide that began near the left side
+const slide=e=>{if(glow)light(glow.v+(glow.y-e.clientY)/(stage.clientHeight*.7)*88,1)};
+const edge=$('edge');edge.onpointerdown=e=>{edge.setPointerCapture(e.pointerId);glow={y:e.clientY,v:opt.light}};edge.onpointermove=slide;
+edge.onpointerup=edge.onpointercancel=()=>{glow=null;store()};
 const pts=new Map();let pinch=null,start=null;
 stage.addEventListener('pointerdown',e=>{pts.set(e.pointerId,e);
   if(pts.size===1)start={sel:!!picked()||!$('sel').hidden,x:e.clientX,y:e.clientY,t:e.timeStamp};
-  if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.max(30,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),w:W};start=null}});
+  if(pts.size===2){glow=null;const[a,b]=[...pts.values()];pinch={d:Math.max(30,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),w:W};start=null}});
 stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,e);
+  if(glow)return slide(e);
+  if(start&&!roll()&&e.pointerType!=='mouse'&&!start.sel&&start.x-stage.getBoundingClientRect().left<width()*.25&&e.timeStamp-start.t<400){
+    const dx=Math.abs(e.clientX-start.x),dy=Math.abs(e.clientY-start.y);if(dy>14&&dy>dx*1.5&&!picked()){glow={y:e.clientY,v:opt.light};start=null;return}}
   if(pinch&&pts.size===2){const[a,b]=[...pts.values()];setW(pinch.w*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pinch.d,1)}});
-stage.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);start=null;if(!pts.size)pinch=null});
-stage.addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(pinch){if(!pts.size)pinch=null;return}
+stage.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);start=null;if(glow){glow=null;store()}if(!pts.size)pinch=null});
+stage.addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(glow){glow=null;store();return}if(pinch){if(!pts.size)pinch=null;return}
   if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y,dt=e.timeStamp-start.t,had=start.sel;start=null;
   if(had){if(dt<450&&Math.hypot(dx,dy)<10)unsel();return}
   if(picked())return;
