@@ -100,17 +100,18 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #ws{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
 #ws span{display:flex}
 #ws .d{padding:0 10px;margin-left:-6px;border-radius:0 8px 8px 0}
+#fullb[aria-pressed=true]{background:var(--sun);color:#161616}
 #mark.on svg{fill:#e8b400;stroke:#b48a00}
 #dim{position:absolute;inset:0;z-index:15;background:#000;opacity:0;pointer-events:none}
 #edge{position:absolute;z-index:2;left:0;top:0;bottom:40px;width:34px;touch-action:none}
 #rib{position:absolute;z-index:3;right:14px;top:env(safe-area-inset-top,0px);width:16px;height:26px;background:#e8b400;clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%);pointer-events:none}
-#sel{position:absolute;z-index:7;left:50%;transform:translateX(-50%);bottom:150px;display:flex;gap:2px;align-items:center;background:#161616;color:#fff;border-radius:12px;padding:4px 6px}
+#sel{position:absolute;z-index:7;left:50%;transform:translateX(-50%);bottom:150px;display:flex;gap:2px;align-items:center;background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 0 0 1px var(--line),0 6px 22px #0003;padding:4px 6px}
 #sel button{padding:0 9px}
 #sel.up{bottom:auto;top:calc(16px + env(safe-area-inset-top,0px))}
-#sel #selx{color:#ffb3b3}
+#sel #selx{color:#c0262d}:root[data-paper=night] #sel #selx{color:#ff9a9a}
 #sel [data-c]{width:42px;padding:0;display:grid;place-items:center}
-#sel [data-c]::before{content:"";width:26px;height:26px;border-radius:50%;background:var(--c)}
-#sel .on::before{box-shadow:0 0 0 2px #161616,0 0 0 4px #fff}
+#sel [data-c]::before{content:"";width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #0003}
+#sel .on::before{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 #back{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:64px;background:var(--sun);color:#161616}
 #tip{position:absolute;z-index:7;top:40%;left:50%;transform:translate(-50%,-50%);background:#161616;color:#fff;padding:8px 14px;border-radius:8px;font-weight:600;pointer-events:none}
 .grip{position:absolute;z-index:4;top:0;bottom:0;width:44px;margin-left:-22px;touch-action:none;cursor:ew-resize}
@@ -123,6 +124,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <button id="findb" aria-label="Search this book"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.500 6.500 0 1 1 0 13a6.500 6.500 0 0 1 0-13M15.500 15.500L20 20"/></svg></button>
     <button id="mark" aria-label="Bookmark this page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 4h11v16L12 15.500L6.500 20z"/></svg></button>
     <button id="tocb" aria-label="Contents, bookmarks and highlights"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+    <button id="fullb" aria-label="Full screen" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
     <button id="setb" aria-label="Width and text"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></button>
     <div id="wq"></div>
   </div>
@@ -167,6 +169,7 @@ input[type=range]{flex:1;height:44px;margin:0;accent-color:#2468d6}
     <div class="row"><span class="note" style="margin:0">Drag the blue edges, or pinch the page any time</span><output id="wo"></output>
       <div class="sl"><button data-w="-4" aria-label="Narrower">−</button><input type="range" id="w" min="40" aria-label="Paragraph width"><button data-w="4" aria-label="Wider">+</button></div></div>
     <div class="row"><div id="ws"></div></div>
+    <div class="row"><div class="pick"><button id="full" aria-pressed="false">Full screen</button></div></div>
     <div class="row"><label for="br">Brightness</label><output id="bro"></output><div class="sl"><input type="range" id="br" min="12" max="100"></div></div>
     <div class="row"><label for="fs">Text size</label><output id="fso"></output><div class="sl"><input type="range" id="fs" min="9" max="64"></div></div>
     <div class="row"><label for="lh">Line spacing</label><output id="lho"></output><div class="sl"><input type="range" id="lh" min="1" max="2.6" step=".05"></div></div>
@@ -175,7 +178,6 @@ input[type=range]{flex:1;height:44px;margin:0;accent-color:#2468d6}
     <div class="row"><div class="pick" id="picks-paper"></div></div>
     <div class="row"><div class="pick" id="picks-mode"></div></div>
     <div class="row"><span id="pace"></span><button id="pace0">Reset pace</button></div>
-    <button id="full" style="background:var(--bg);width:100%">Full screen</button>
     <p class="note" id="nobat" hidden>This browser isn’t sharing the battery level with this page, so it shows a dash.</p>
   </div>
   <div class="sheet" id="toc" hidden>
@@ -199,7 +201,8 @@ input[type=range]{flex:1;height:44px;margin:0;accent-color:#2468d6}
 const $=i=>document.getElementById(i), P='wmr:';
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(P+k))??d}catch{return d}};
 const save=(k,v)=>{try{v===null?localStorage.removeItem(P+k):localStorage.setItem(P+k,JSON.stringify(v))}catch{}};
-const opt=Object.assign({fs:19,lh:1.5,font:'Literata',align:'left',paper:'white',mode:'pages',widths:{}},load('opt',{}));
+const opt=Object.assign({fs:25,lh:1.5,font:'Literata',align:'left',paper:'white',mode:'pages',widths:{}},load('opt',{}));
+const BASE=379,norm=o=>o.v===2?o:Object.assign(o,{v:2,fs:25,lh:1.5,font:'Literata',align:'left',widths:{},last:null});norm(opt);   // the chosen starting look, applied once over older settings
 let pace=load('pace',null)||{c:4200,m:3};          // characters read, minutes spent
 
 /* ---------- storage: books live in this browser ---------- */
@@ -367,9 +370,17 @@ async function show(s,o,at){           // at: 'end' lands on the last page
   for(let n;n=w.nextNode();)if(n.data.trim()){at0.set(n,c);r.selectNodeContents(n);if(r.getClientRects().length)nodes.push({n,a:c});c+=n.data.length}
   paint();place(at)}
 
+// width for a screen S px wide: its own, else a near match (browser bars, split view), else the last one chosen
+function mine(S){
+  const fit=(v,K)=>v>=K?S:v;
+  if(opt.widths[S])return opt.widths[S];
+  const k=Object.keys(opt.widths).map(Number).filter(K=>Math.abs(K-S)<=S*.12).sort((a,b)=>Math.abs(a-S)-Math.abs(b-S))[0];
+  if(k)return fit(opt.widths[k],k);
+  if(opt.last&&opt.last.w>=opt.last.S)return S;
+  return Math.min(S-36,opt.last?.w||BASE)}
 function layout(only){
   const S=width(),H=stage.clientHeight-28;
-  W=Math.round(Math.max(40,Math.min(S,opt.widths[S]??Math.min(S-36,640))));
+  W=Math.round(Math.max(40,Math.min(S,mine(S))));
   const st=C.style;st.fontSize=opt.fs+'px';st.lineHeight=opt.lh;st.textAlign=opt.align;
   st.fontFamily=opt.font==='Literata'?'Literata,Georgia,serif':'"Atkinson Hyperlegible",system-ui,sans-serif';
   stage.classList.toggle('roll',roll());$('edge').hidden=!roll();text.style.setProperty('--h',H+'px');
@@ -518,13 +529,20 @@ tick();setInterval(tick,5000);
 
 /* keep the screen on while reading */
 let lock=null;const awake=async()=>{try{if(book&&!document.hidden&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}catch{}};
-document.addEventListener('visibilitychange',()=>{shown=performance.now();awake();tick()});
+document.addEventListener('visibilitychange',()=>{shown=performance.now();awake();tick();if(!document.hidden)recall()});
 
 /* ---------- controls ---------- */
 const menu=v=>{$('bar').hidden=!v;if(v){ribbon();presets()}else{$('set').hidden=$('toc').hidden=$('gl').hidden=$('gr').hidden=true}};
-const store=()=>save('opt',opt);
+const store=()=>{opt.at=Date.now();save('opt',opt);tx('readwrite',s=>s.put({id:'_opt',opt})).catch(()=>{})};   // two copies
+async function recall(){                // take the newest copy: another open window, or the backup, may be ahead of this one
+  let n=load('opt',null);try{const b=(await tx('readonly',s=>s.get('_opt')))?.opt;if(b&&(b.at||0)>(n?.at||0))n=b}catch{}
+  if(!n||(n.at||0)<=(opt.at||0))return;
+  Object.assign(opt,norm(n));save('opt',opt);drawPicks();drawFull();light(opt.light??100);
+  for(const k of['fs','lh']){$(k).value=opt[k];$(k+'o').textContent=k==='fs'?opt.fs+' px':opt.lh.toFixed(2)}
+  if(book)relay()}
+addEventListener('storage',e=>{if(e.key===P+'opt')recall()});
 let raf=0;const relay=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>layout())};
-let tipT;function setW(v,tip){const S=width();opt.widths[S]=Math.round(Math.max(40,Math.min(S,v)));store();relay();
+let tipT;function setW(v,tip){const S=width();const w0=opt.widths[S]=Math.round(Math.max(40,Math.min(S,v)));opt.last={w:w0,S};store();relay();
   if(tip){const t=$('tip'),w=opt.widths[S];t.hidden=false;t.textContent=w>=S?'Edge to edge':w+' px wide';clearTimeout(tipT);tipT=setTimeout(()=>t.hidden=true,700)}}
 const wide=v=>v>=9999,wname=v=>wide(v)?'Edge to edge':v+' px',nowW=()=>W>=width()?9999:W;
 function presets(){const l=opt.saved||(opt.saved=[]),n=nowW(),q=$('wq'),p=$('ws');q.innerHTML=p.innerHTML='';
@@ -544,8 +562,15 @@ function drawPicks(){for(const k in picks){$('picks-'+k).innerHTML=picks[k].map(
 for(const k in picks)$('picks-'+k).onclick=e=>{const v=e.target.dataset.v;if(!v)return;opt[k]=v;store();drawPicks();relay()};
 drawPicks();
 $('pace0').onclick=()=>{pace={c:4200,m:3};save('pace',pace);foot()};
-$('full').hidden=!document.fullscreenEnabled;
-$('full').onclick=()=>(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{});
+/* full screen: browsers only allow it right after a tap, so when it is on, opening a book or the first tap starts it */
+const canFull=document.fullscreenEnabled;let due=!!opt.full;
+$('full').parentElement.parentElement.hidden=$('fullb').hidden=!canFull;
+const goFull=()=>document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
+const drawFull=()=>{for(const i of['full','fullb'])$(i).setAttribute('aria-pressed',!!opt.full);$('full').textContent=opt.full?'Full screen is on':'Read full screen'};
+$('full').onclick=$('fullb').onclick=()=>{opt.full=!opt.full;due=false;store();drawFull();if(opt.full)goFull();else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+drawFull();
+addEventListener('click',()=>{if(canFull&&book&&due&&opt.full&&!document.fullscreenElement)goFull();if(book)due=false});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)due=true});
 $('setb').onclick=()=>{$('bar').hidden=true;$('set').hidden=$('gl').hidden=$('gr').hidden=false;presets()};
 $('setx').onclick=$('tocx').onclick=()=>menu(false);
 $('tocb').onclick=()=>{const cur=chapter(book.secs[sec].g+off);$('chs').innerHTML='';
@@ -622,7 +647,7 @@ async function shelf(){
     o.onpointerdown=e=>{long=false;from=[e.clientX,e.clientY];stop();if(!picking)T=setTimeout(()=>{long=true;navigator.vibrate?.(15);options(b)},480)};
     o.onpointermove=e=>{if(from&&Math.hypot(e.clientX-from[0],e.clientY-from[1])>10)stop()};o.onpointerup=o.onpointercancel=o.onpointerleave=stop;
     li.oncontextmenu=e=>{e.preventDefault();if(!picking&&!long&&$('hold').hidden){stop();long=e.button!==2;options(b)}};
-    o.onclick=()=>{if(long){long=false;return}if(picking){const had=nexts().includes(b.id);if(had&&colr(b.id)!==pen)dye(b.id,pen);else{if(!had)dye(b.id,pen);flip(b.id)}ring(li,colr(b.id));const v=nexts().includes(b.id);li.className=v?'nx':'';o.setAttribute('aria-pressed',v)}else start_(b.id)};
+    o.onclick=()=>{if(!long&&!picking&&canFull&&opt.full&&!document.fullscreenElement)goFull();if(long){long=false;return}if(picking){const had=nexts().includes(b.id);if(had&&colr(b.id)!==pen)dye(b.id,pen);else{if(!had)dye(b.id,pen);flip(b.id)}ring(li,colr(b.id));const v=nexts().includes(b.id);li.className=v?'nx':'';o.setAttribute('aria-pressed',v)}else start_(b.id)};
     ul.append(li)})}
 const ring=(li,c)=>{li.style.setProperty('--c1',COL[c]);li.style.setProperty('--c2',RING[c])};
 const blank=b=>{const d=document.createElement('span'),a=document.createElement('small');d.className='blank';a.textContent=b.author||'';d.append(b.title,a);return d};
@@ -719,7 +744,7 @@ async function mend(){                 // books added before covers were found t
     await putBook({...b,cover:c,looked:1});if(c)n++}
   if(n&&!book)shelf()}
 shelf().then(()=>check()).then(mend);
-const last=load('last',null);if(last)start_(last);
+recall().finally(()=>{const last=load('last',null);if(last)start_(last)});
 }
 </script>
 </body>
