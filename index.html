@@ -77,6 +77,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <style>
 #read{height:100%;display:flex;flex-direction:column;position:relative}
 #stage{flex:1;position:relative;overflow:clip;touch-action:none;margin-top:env(safe-area-inset-top,0px)}
+#stage,#text{outline:none}
 #stage.roll{overflow:hidden auto;touch-action:pan-y;overflow-anchor:none}
 #text{position:absolute;top:0;left:0}
 .roll #text{position:static}
@@ -132,7 +133,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <div id="edge" hidden></div>
   <div id="dim"></div>
   <div id="sel" hidden><button data-c="y" style="--c:#fbf2c4" aria-label="Yellow"></button><button data-c="b" style="--c:#d8e9fb" aria-label="Blue"></button><button data-c="g" style="--c:#def3e5" aria-label="Green"></button><button data-c="p" style="--c:#e8defa" aria-label="Purple"></button><button id="selc">Copy</button><button id="selx" hidden>Delete</button></div>
-  <div id="stage"><div id="text"></div></div>
+  <div id="stage" tabindex="-1"><div id="text" tabindex="-1"></div></div>
   <div class="grip" id="gl" hidden></div><div class="grip" id="gr" hidden></div>
   <button id="back" hidden>Back to where I was</button>
   <div id="tip" hidden></div>
@@ -618,6 +619,14 @@ stage.addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(glow){glow=nul
   const x=(e.clientX-stage.getBoundingClientRect().left)/width();
   if(roll())return menu(true);
   $('back').hidden=true;x<.3?prev():x>.7?next():menu(true)});
+/* Chrome's Touch to Search pops up on a tapped word; the page handles its own taps, so a quick tap that isn't
+   on a link, a button or a selection is kept from Chrome. Long presses still select text for highlights. */
+let t0=null;
+stage.addEventListener('touchstart',e=>{t0=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:e.timeStamp}:null},{passive:true});
+stage.addEventListener('touchend',e=>{const s=t0;t0=null;if(!s||!e.cancelable||e.touches.length)return;
+  const c=e.changedTouches[0];if(e.timeStamp-s.t>450||Math.hypot(c.clientX-s.x,c.clientY-s.y)>10)return;
+  const path=e.composedPath();if(path.some(n=>n.localName==='button'||n.localName==='a'&&n.getAttribute('href')))return;
+  e.preventDefault()},{passive:false});
 let sT;stage.addEventListener('scroll',()=>{if(!roll()||!book)return;clearTimeout(sT);sT=setTimeout(()=>{if(!book||!roll())return;const o=topOff();
   if(o>off)learn(o-off);if(o!==off){off=o;shown=performance.now();foot()}},250)});
 addEventListener('keydown',e=>{if(!book||e.target.localName==='input')return;
