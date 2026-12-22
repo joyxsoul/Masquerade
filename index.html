@@ -29,7 +29,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 <style>
 #shelf{height:100%;overflow-y:auto;background:#fff;color:#161616;--c:3;--r:4;--g:14px;
---w:min(calc((100vw - 32px - (var(--c) - 1)*var(--g))/var(--c)),calc((100dvh - 62px - env(safe-area-inset-top,0px) - var(--r)*20px)/var(--r)/1.5))}
+--w:min(calc((100vw - 32px - (var(--c) - 1)*var(--g))/var(--c)),calc((100dvh - 98px - env(safe-area-inset-top,0px) - var(--r)*20px)/var(--r)/1.5))}
 @media(min-width:560px){#shelf{--c:4;--r:3}}
 @media(min-width:1000px){#shelf{--c:6;--r:2}}
 #shelf header{display:flex;align-items:center;gap:9px;height:calc(54px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 6px 0 16px}
@@ -58,15 +58,14 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #hold strong{font:600 18px Literata,Georgia,serif;overflow-wrap:anywhere}
 #hold button,#addm button{background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
 #hold p,#addm p{margin:0;font-size:14px;color:var(--soft)}
-#shelf:not([hidden]){display:flex;flex-direction:column}#shelf>*{flex:none}
-#days{margin-top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px 16px calc(24px + env(safe-area-inset-bottom,0px))}
-#days div{background:#f3f3f1;border-radius:10px;padding:14px 14px 12px}
-#days h2{margin:0 0 6px;font-size:14px;font-weight:600;color:#5c5c5c}
-#days b{display:block;font:700 28px/1.05 "Familjen Grotesk",sans-serif;font-variant-numeric:tabular-nums}
-#days b span{font-size:17px;font-weight:600;color:#5c5c5c}
-#days i{display:block;font:600 18px/1.2 "Familjen Grotesk",sans-serif;font-style:normal;margin-top:2px;font-variant-numeric:tabular-nums}
-#days i span{font-size:14px;color:#5c5c5c}
-#days small{display:block;margin-top:6px;font-size:13px;color:#5c5c5c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0 16px 12px}
+#days div{display:flex;flex-direction:column;gap:5px}
+#days p{margin:0;display:flex;align-items:baseline;gap:6px;white-space:nowrap;font-size:13px;color:#5c5c5c;font-variant-numeric:tabular-nums;overflow:hidden}
+#days b{font-size:15px;font-weight:700;color:#161616}
+#days .y b{font-weight:600;color:#5c5c5c}
+#days u{display:block;height:4px;border-radius:2px;background:#ececea;overflow:hidden;text-decoration:none}
+#days u i{display:block;height:100%;width:var(--p);border-radius:2px;background:linear-gradient(90deg,#16b4f2,#0b1f6b);transition:width .6s}
+#days .y u i{background:#b9b9b4}
 #none{padding:24px max(5vw,20px);color:var(--soft);max-width:60ch;margin:0}
 </style>
 <main id="shelf">
@@ -75,11 +74,11 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <h1>Masquerade</h1>
     <button id="scan" hidden>Scan folder</button><button id="plus">Add</button>
   </header>
+  <section id="days" aria-label="Reading summary"></section>
   <p id="msg" role="status"></p>
   <ul id="books"></ul>
   <div id="pickbar" hidden><div class="sw" id="psw"><button data-c="y" style="--c:#fbf2c4" aria-label="Yellow"></button><button data-c="b" style="--c:#d8e9fb" aria-label="Blue"></button><button data-c="g" style="--c:#def3e5" aria-label="Green"></button><button data-c="p" style="--c:#e8defa" aria-label="Purple"></button></div><button id="pickx">Done</button></div>
   <p id="none" hidden>Books you open stay here, on this device, with your place saved.</p>
-  <section id="days" aria-label="Reading summary"></section>
 </main>
 <div id="addm" hidden><div role="dialog" aria-label="Add books"><button id="add">Open an EPUB</button><button id="dir" hidden>Choose books folder</button><button id="try">Try the sample</button><button id="addx">Close</button><p>Press and hold a book to mark it to read next or remove it.</p><p id="off" hidden>Works offline on this device.</p><input type="file" id="file" multiple hidden><input type="file" id="many" webkitdirectory multiple hidden></div></div>
 <div id="hold" hidden><div role="dialog" aria-label="Book options"><strong id="ht"></strong><p id="hs"></p><span>Read next: pick a color</span><div class="sw" id="hsw"><button data-c="y" style="--c:#fbf2c4" aria-label="Yellow"></button><button data-c="b" style="--c:#d8e9fb" aria-label="Blue"></button><button data-c="g" style="--c:#def3e5" aria-label="Green"></button><button data-c="p" style="--c:#e8defa" aria-label="Purple"></button></div><button id="hn">Take off read next</button><button id="hm">Highlight several books</button><button id="hr">Remove from shelf</button><button id="hx">Cancel</button></div></div>
@@ -662,14 +661,14 @@ const nexts=()=>load('next',[]);
 const cols=()=>load('nextc',{}),colr=i=>cols()[i]||'y',dye=(i,c)=>save('nextc',{...cols(),[i]:c});let pen=load('pen','y');
 const swat=(b,c)=>b.querySelectorAll('[data-c]').forEach(x=>x.className=x.dataset.c===c?'on':'');
 const flip=i=>{const l=nexts();save('next',l.includes(i)?l.filter(x=>x!==i):[...l,i])};
-const span2=ms=>{const m=Math.round(ms/6e4);return m<60?`${m}<span>m</span>`:`${Math.floor(m/60)}<span>h</span> ${m%60}<span>m</span>`};
+const span2=ms=>{const m=Math.round(ms/6e4);return m<60?m+'m':Math.floor(m/60)+'h '+m%60+'m'};
 function days(){const all=load('days',{}),y=new Date();y.setDate(y.getDate()-1);
-  $('days').innerHTML=[['Today',all[dayKey()]],['Yesterday',all[dayKey(y)]]].map(([n,d])=>{
-    const l=Object.values(d?.b||{}).sort((a,b)=>b.f-a.f),p=l.reduce((a,x)=>a+x.f,0)*100;
-    const pct=p&&p<1?'<1':Math.round(p);
-    return`<div><h2>${n}</h2><b>${pct}<span>% read</span></b><i>${span2(d?.ms||0)}</i><small></small></div>`}).join('');
-  [all[dayKey()],all[dayKey(y)]].forEach((d,i)=>{const l=Object.values(d?.b||{}).sort((a,b)=>b.f-a.f);
-    $('days').children[i].querySelector('small').textContent=l.length?l.map(x=>x.t).join(', '):'Nothing yet'})}
+  const D=[['Today',all[dayKey()],''],['Yesterday',all[dayKey(y)],'y']],top=Math.max(15*6e4,...D.map(x=>x[1]?.ms||0));   // bars share one scale, at least 15m
+  $('days').replaceChildren(...D.map(([n,d,c])=>{const l=Object.values(d?.b||{}),p=l.reduce((a,x)=>a+x.f,0)*100,v=document.createElement('div');
+    v.className=c;v.title=l.map(x=>x.t).join(', ')||'Nothing yet';
+    v.innerHTML=`<p>${n} <b>${p&&p<1?'<1':Math.round(p)}%</b> ${span2(d?.ms||0)}</p><u><i></i></u>`;
+    v.querySelector('i').style.setProperty('--p',Math.min(100,(d?.ms||0)/top*100)+'%');
+    v.setAttribute('aria-label',`${n}: ${Math.round(p)} percent read, ${span2(d?.ms||0)}${l.length?', '+v.title:''}`);return v}))}
 async function shelf(){days();
   const all=await allBooks(),nx=nexts(),up=nx.map(i=>all.find(b=>b.id===i)).filter(Boolean),l=picking?all:[...up,...all.filter(b=>!nx.includes(b.id))];
   covers.forEach(URL.revokeObjectURL);covers=[];const ul=$('books');ul.innerHTML='';ul.className=picking?'picking':'';$('pickbar').hidden=!picking;$('none').hidden=l.length>0;
