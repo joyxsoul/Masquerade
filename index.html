@@ -448,12 +448,12 @@ const pc=x=>Math.max(0,Math.min(100,Math.round(x*100)));
 function chapter(g){let c=book.ch[0];for(const x of book.ch)if(x.g<g||x.g===g&&x.s<=sec)c=x;return c}
 /* daily totals: share of each book read (forward page turns and scrolling, not jumps) and time with a book open */
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-let was=null,act=0;
+let was=null,since=0;const CAP=6e4;   // time counts from page to page; a page left over 1 minute counts as 1 minute
 function tally(f,ms){const all=load('days',{}),k=dayKey(),d=all[k]||(all[k]={ms:0,b:{}});
   if(f)d.b[id]={f:(d.b[id]?.f||0)+f,t:book.title};if(ms)d.ms+=ms;
   for(const x of Object.keys(all).sort().slice(0,-14))delete all[x];save('days',all)}
-setInterval(()=>{if(book&&!document.hidden&&Date.now()-act<3e5)tally(0,15e3)},15e3);   // counts while reading, stops after 5 idle minutes
-for(const e of['pointerdown','keydown','wheel'])addEventListener(e,()=>act=Date.now(),{passive:true});
+const clock=()=>{if(book&&since){const t=Date.now()-since;if(t>0)tally(0,Math.min(t,CAP))}since=book&&!document.hidden?Date.now():0};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clock();else if(book)since=Date.now()});
 function foot(){
   const g=book.secs[sec].g+off,c=chapter(g),bl=book.total-g,cl=Math.max(0,c.end-g);
   $('bp').textContent=pc(1-bl/book.total)+'%';$('bt').textContent=span(bl);
@@ -462,7 +462,7 @@ function foot(){
   $('pace').textContent=`Your pace: ${Math.round(pace.c/pace.m/5.8)} words a minute`;
   $('jump').value=Math.round(g/book.total*1000);$('jo').textContent=pc(bl/book.total)+'% left';
   if(!$('bar').hidden||marks.b.length)ribbon();
-  {const f=g/book.total;if(was&&was.id===id){const d=f-was.f;if(d>0&&d<.05)tally(d,0)}was={id,f}}
+  {const f=g/book.total;if(was&&was.id===id){const d=f-was.f;if(d>0&&d<.05)tally(d,0);if(d)clock()}else since=document.hidden?0:Date.now();was={id,f}}
   save('pos:'+id,{s:sec,o:off,left:pc(bl/book.total),at:Date.now()})}
 
 /* ---------- highlights, bookmarks, search ---------- */
@@ -759,7 +759,7 @@ $('add').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)take(f)};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)take([...e.dataTransfer.files])});
 $('try').onclick=()=>start_('sample');
-$('home').onclick=()=>{turn++;book=null;was=null;lock?.release().catch(()=>{});save('last',null);$('read').hidden=true;$('shelf').hidden=false;say('');shelf()};
+$('home').onclick=()=>{clock();turn++;book=null;was=null;since=0;lock?.release().catch(()=>{});save('last',null);$('read').hidden=true;$('shelf').hidden=false;say('');shelf()};
 
 /* a short sample, so the width can be tried without a book */
 function sample(){
