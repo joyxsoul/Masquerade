@@ -199,8 +199,8 @@ input[type=range]{flex:1;height:44px;margin:0;accent-color:#2468d6}
     <div id="pf"><form class="row" id="qf"><div class="sl"><input type="search" id="q" placeholder="Search this book" aria-label="Search this book" enterkeyhint="search" autocomplete="off"></div></form><p class="note" id="qn" role="status"></p><ul id="qs"></ul></div>
   </div>
   <div id="foot">
-    <div><span>Book</span><b><b id="bp"></b><b class="l"> left</b></b><b id="bt"></b></div>
-    <div><span class="l">Chapter</span><span class="s">Ch.</span><b><b id="cp"></b><b class="l"> left</b></b><b id="ct"></b></div>
+    <div><span>Book</span><b><b id="bp"></b><b class="l"> read</b></b><b><b id="bt"></b><b class="l"> left</b></b></div>
+    <div><span class="l">Chapter</span><span class="s">Ch.</span><b><b id="cp"></b><b class="l"> read</b></b><b><b id="ct"></b><b class="l"> left</b></b></div>
     <b id="bat"><i></i><u style="text-decoration:none">–</u></b>
     <b id="clock"></b>
   </div>
@@ -456,8 +456,8 @@ setInterval(()=>{if(book&&!document.hidden&&Date.now()-act<3e5)tally(0,15e3)},15
 for(const e of['pointerdown','keydown','wheel'])addEventListener(e,()=>act=Date.now(),{passive:true});
 function foot(){
   const g=book.secs[sec].g+off,c=chapter(g),bl=book.total-g,cl=Math.max(0,c.end-g);
-  $('bp').textContent=pc(bl/book.total)+'%';$('bt').textContent=span(bl);
-  $('cp').textContent=pc(cl/Math.max(1,c.end-c.g))+'%';$('ct').textContent=span(cl);
+  $('bp').textContent=pc(1-bl/book.total)+'%';$('bt').textContent=span(bl);
+  $('cp').textContent=pc(1-cl/Math.max(1,c.end-c.g))+'%';$('ct').textContent=span(cl);
   $('name').textContent=c.title;
   $('pace').textContent=`Your pace: ${Math.round(pace.c/pace.m/5.8)} words a minute`;
   $('jump').value=Math.round(g/book.total*1000);$('jo').textContent=pc(bl/book.total)+'% left';
